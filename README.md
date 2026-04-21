@@ -86,7 +86,7 @@ The strategy maintains statistically significant alpha (t-stat > 2.0) in both th
 
 ```bash
 pip install yfinance numpy pandas matplotlib statsmodels
-jupyter notebook ProjectDraft3.ipynb
+jupyter notebook StatArb.ipynb
 ```
 
 ---
