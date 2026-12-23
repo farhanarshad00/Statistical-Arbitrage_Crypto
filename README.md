@@ -4,7 +4,7 @@ A quantitative research project testing a long-only cross-sectional momentum str
 
 **The result is negative.** After correcting several biases and running three robustness checks, the strategy shows no statistically significant edge. Out of sample, the Sharpe is -0.07 after costs (0.21 before) and the alpha t-stat is -0.54.
 
-**The training profit (Sharpe 0.64) seems to come from the BTC filter's market timing, not from the coins the signal picked.** Averaged over all days, the top quintile, which the strategy buys, had the lowest next-day return of the five in both periods.
+**The training profit (Sharpe 0.64) seems to come mainly from the BTC filter's market timing, not from the coins the signal picked.** Holding all 30 coins equally under the same filter gave a similar training Sharpe (0.68). The top quintile did earn the highest average return of the five in both periods, but its lead over the average coin isn't statistically significant.
 
 > **Corrections (October to December 2026):** the first version of this project had a look-ahead bias in its market filter and a universe picked with hindsight. Later reviews found three calculation errors and coins still traded after they were delisted. Everything below reflects the corrected version in `RevisedStatArb.ipynb`. See [What changed](#what-changed).
 
@@ -68,6 +68,18 @@ Hold positions only when BTC's prior close is above its prior 50-day moving aver
 
 Neither the training alpha nor the test alpha is statistically different from zero, so the strategy has no reliable edge and should not be traded.
 
+### Filter or coin selection?
+To separate the two, the strategy is compared with a benchmark that uses the same filter, costs and dates but holds every tradable coin equally, with no momentum ranking.
+
+| Sharpe after costs | Train (2021-2024) | Test (2024-2026) |
+|---|---|---|
+| Momentum: top six coins | 0.64 | -0.07 |
+| Benchmark: all coins, same filter | 0.68 | -0.30 |
+
+In training, picking coins by momentum added nothing to the Sharpe after costs. In the test period it lost less than the benchmark, but the difference isn't significant.
+
+The quintile charts show the average next-day return of each quintile on days the filter is on. The top quintile averaged 0.42% a day in training and 0.14% in the test, the highest of the five both times. Its lead over the average coin was about 0.13% a day in each period, before costs, with HAC t-stats of 1.23 and 1.50. That is a hint of an effect, not evidence of one.
+
 ### The filter decision (training data only)
 
 | | No filter | With filter |
@@ -127,6 +139,7 @@ On the original 10-coin universe, the fix removed most of the filter's apparent 
 - **Data:** daily closes saved to `close_px.csv` and checked by hash.
 - **Daily returns:** previously a weighted sum of the coins' log returns, now the log of the weighted sum of their simple returns. This change alone nearly doubled the training Sharpe.
 - **Turnover:** previously measured against the prior day's targets, now against drifted weights.
+- **Quintile charts:** previously an average of log returns across coins on all days, now an average of simple returns on days the filter is on. The old version penalized volatile coins and counted days the strategy was in cash, which made the top quintile look like the worst.
 - **Measurement window:** warm-up days before the strategy could trade are no longer counted as 0% days.
 - **Delisted coins:** masked from the day they could no longer be traded (check 1).
 
@@ -151,7 +164,7 @@ Together these moved the test Sharpe from 0.39 to -0.07. The two numbers can't b
 - **Small calculation choices matter.** How the coins' daily returns were combined nearly doubled the training Sharpe.
 - **A plateau isn't an edge.** The strategy's training results are stable across nearby settings, but none of them is statistically significant.
 - **Costs are large at daily rebalancing:** about 13 to 16% a year, enough to turn the test period's small gross gain into a loss.
-- **The momentum ranking didn't pick winners.** Averaged over all days, the top quintile (the coins the strategy buys) had the lowest next-day return of the five in both periods, as the quintile charts show. That suggests the training profit came from the BTC filter's timing of market exposure rather than from which coins were held.
+- **The training profit came mainly from market timing.** Holding all 30 coins under the same filter gave a similar training Sharpe (0.68 against 0.64). The momentum ranking's extra return was positive but not statistically significant.
 
 ---
 
